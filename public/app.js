@@ -1,4 +1,5 @@
 import { FFmpeg } from './vendor/ffmpeg/index.js';
+import { loadEngineAssets } from './engine-assets.js';
 import { MAX_FILE_BYTES, MAX_FILES, encodingArgs, formatSize, outputName, planConversion } from './media.js';
 
 const $ = (id) => document.getElementById(id);
@@ -142,27 +143,10 @@ async function loadAssets() {
   if (assetPromise) return assetPromise;
   assetPromise = (async () => {
     downloadAbort = new AbortController();
-    const response = await fetch('/vendor/core/ffmpeg-core.wasm.gz', { signal: downloadAbort.signal });
-    if (!response.ok || !response.body) throw new Error('Could not load the converter. Check your connection and try again.');
-    const length = Number(response.headers.get('content-length'));
-    let received = 0;
-    const tracking = new TransformStream({
-      transform(chunk, controller) {
-        received += chunk.byteLength;
-        if (length > 0) {
-          const progress = Math.min(100, Math.round(received / length * 100));
-          ui.engineProgress.value = progress;
-          ui.status.textContent = `Loading converter · ${progress}%`;
-        }
-        controller.enqueue(chunk);
-      },
+    return loadEngineAssets(downloadAbort.signal, (progress) => {
+      ui.engineProgress.value = progress;
+      ui.status.textContent = `Loading converter · ${progress}%`;
     });
-    const decompressed = response.body.pipeThrough(tracking).pipeThrough(new DecompressionStream('gzip'));
-    const blob = await new Response(decompressed).blob();
-    return {
-      coreURL: new URL('/vendor/core/ffmpeg-core.js', location.href).href,
-      wasmURL: URL.createObjectURL(new Blob([blob], { type: 'application/wasm' })),
-    };
   })().catch((error) => { assetPromise = null; throw error; }).finally(() => { downloadAbort = null; });
   return assetPromise;
 }

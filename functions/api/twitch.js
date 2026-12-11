@@ -28,7 +28,7 @@ async function gql(query, variables, signal) {
 }
 
 async function playlist(url, signal) {
-  const result = await fetch(url, { signal, redirect: 'error' });
+  const result = await fetch(url, { signal, redirect: 'manual' });
   if (!result.ok) throw new Error('Broadcast playlist unavailable.');
   const text = await new Response(limitBytes(result.body, 4_000_000)).text();
   if (!text.startsWith('#EXTM3U')) throw new Error('Unsupported broadcast playlist.');
@@ -157,7 +157,7 @@ export async function onRequestGet({ request }) {
     const url = part === 'clip' ? info.clipURL : info.archive?.segments[Number(part)];
     if (!url) return json({ error: 'This broadcast segment is unavailable.' }, 404);
     // The caller supplies only an ordinal for URLs selected from Twitch's own playlist.
-    const media = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(75_000)]), redirect: 'error' });
+    const media = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(75_000)]), redirect: 'manual' });
     if (!media.ok || !media.body) return json({ error: 'Twitch could not serve this video. Try again shortly.' }, 502);
     const max = part === 'clip' ? maxClipBytes : maxSegmentBytes;
     const headers = { 'Content-Type': part === 'clip' ? 'video/mp4' : 'video/mp2t', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };

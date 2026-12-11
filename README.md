@@ -4,6 +4,14 @@ A phone-friendly video converter for clips that Discord shows as download attach
 
 **Live app:** https://clipfix-by-brayden.pages.dev
 
+## From a Twitch clip link
+
+Publish the clip on Twitch, copy its share link and open [Save a Twitch clip](https://clipfix-by-brayden.pages.dev/twitch/). Paste the link, tap **Get MP4**, then **Save MP4** or **Share**. You can do this after a stream while its public past broadcast is available.
+
+Clipfix downloads a short section of the public broadcast, matches the clip against its frames on your device and cuts an MP4. Compatible H.264 video and AAC audio are copied without re-encoding. The result identifies whether it came from the broadcast or from the published Twitch clip. Use the original Twitch file link if you prefer the published clip in its native format.
+
+The Pages Function resolves public playback information and relays the requested media from Twitch. File conversions on the home page stay on-device. To test the Twitch importer locally, run `npm run build` followed by `npx wrangler pages dev dist`.
+
 ## Use
 
 1. Open the site in an updated Safari or Chrome.
@@ -26,7 +34,7 @@ npm run build
 npm run dev
 ```
 
-Open `http://127.0.0.1:4173`. No secrets, backend, account, database, or paid conversion API is required.
+Open `http://127.0.0.1:4173` for the local file converter. The Twitch importer uses a Pages Function for anonymous public playback.
 
 The build copies the ffmpeg.wasm ESM wrapper and core JavaScript from pinned npm packages, then gzips the WASM as a raw `.gz` asset. The browser decompresses it with `DecompressionStream`. This keeps every deployed asset below Cloudflare Pages' 25 MiB limit without a third-party CDN. The `.gz` must be served without a `Content-Encoding: gzip` header because the application performs decompression itself. Single-thread operation needs no cross-origin isolation headers.
 
