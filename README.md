@@ -2,11 +2,11 @@
 
 A phone-friendly video converter for clips that Discord shows as download attachments. Choose a video, convert it to a conventional H.264/AAC MP4, then save it or use the phone share sheet. Conversion happens on the device; videos are never uploaded to Cloudflare or another conversion service.
 
-**Live app:** https://clipfix-by-brayden.pages.dev
+**Live app:** https://clipfix.pages.dev
 
 ## From a Twitch clip link
 
-Publish the clip on Twitch, copy its share link and open [Save a Twitch clip](https://clipfix-by-brayden.pages.dev/twitch/). Paste the link, tap **Get MP4**, then **Save MP4** or **Share**. You can do this after a stream while its public past broadcast is available.
+Publish the clip on Twitch, copy its share link and open [Save a Twitch clip](https://clipfix.pages.dev/twitch/). Paste the link, tap **Get MP4**, then **Save MP4** or **Share**. You can do this after a stream while its public past broadcast is available.
 
 Clipfix downloads a short section of the public broadcast, matches the clip against its frames on your device and cuts an MP4. Compatible H.264 video and AAC audio are copied without re-encoding. The result identifies whether it came from the broadcast or from the published Twitch clip. Use the original Twitch file link if you prefer the published clip in its native format.
 
@@ -43,7 +43,7 @@ The build copies the ffmpeg.wasm ESM wrapper and core JavaScript from pinned npm
 ```sh
 npx wrangler login
 npx wrangler whoami
-npx wrangler pages project create clipfix-by-brayden --production-branch=main --force
+npx wrangler pages project create clipfix --production-branch=main --force
 npm run deploy
 ```
 

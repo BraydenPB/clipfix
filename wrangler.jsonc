@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "clipfix-by-brayden",
+  "name": "clipfix",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-11"
 }
