@@ -1,0 +1,21 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/vendor/*
+  Cache-Control: public, max-age=604800
+
+/vendor/core/ffmpeg-core.wasm.gz
+  Content-Type: application/gzip
+  Cache-Control: public, max-age=604800, no-transform
+
+/app.js
+  Cache-Control: no-cache
+
+/media.js
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache

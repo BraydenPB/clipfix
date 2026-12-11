@@ -1,0 +1,21 @@
+import http from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.gz': 'application/gzip' };
+const server = http.createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    let file = path.resolve(root, `.${pathname}`);
+    const relative = path.relative(root, file);
+    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) { response.writeHead(403).end(); return; }
+    if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
+    response.writeHead(200, { 'Content-Type': mime[path.extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    response.end(await readFile(file));
+  } catch {
+    response.writeHead(404).end('Not found');
+  }
+});
+server.listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => console.log(`Clipfix: http://127.0.0.1:${server.address().port}`));

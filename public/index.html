@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10120f" />
+    <meta name="description" content="Convert video clips into easy-to-share MP4 files, directly on your device." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Clipfix · Convert for Discord</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to converter</a>
+    <div class="app-shell">
+      <header class="app-header">
+        <a class="wordmark" href="/" aria-label="Clipfix home">
+          <svg class="brand-mark" width="29" height="29" viewBox="0 0 29 29" aria-hidden="true" fill="none">
+            <rect x="1" y="3" width="27" height="23" rx="5" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 3v23M21 3v23M1 10h7M1 19h7M21 10h7M21 19h7" stroke="currentColor" stroke-width="1.5" />
+            <path d="m12 10 6 4.5-6 4.5v-9Z" fill="currentColor" />
+          </svg>
+          <span>clipfix<span class="wordmark-dot">.</span></span>
+        </a>
+        <span class="header-caption">For short video clips</span>
+      </header>
+
+      <main id="main" class="workspace">
+        <div class="workspace-heading">
+          <p class="eyebrow">Video converter</p>
+          <h1>Convert for Discord</h1>
+          <p class="intro">Choose your clips, convert, then save or share the MP4s.</p>
+        </div>
+
+        <section class="input-section" aria-labelledby="choose-heading">
+          <div class="section-heading">
+            <h2 id="choose-heading"><span class="step-number" aria-hidden="true">01</span>Choose videos</h2>
+            <span class="section-aside">Up to 8 clips</span>
+          </div>
+          <div id="drop-zone" class="drop-zone">
+            <svg class="upload-symbol" width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+              <path d="M19 25V7m0 0-7 7m7-7 7 7M8 24v6a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <button id="choose-files" class="choose-button" type="button" aria-controls="file-input">Choose videos <span aria-hidden="true">+</span></button>
+            <p class="drop-help">Or drop clips here</p>
+            <p class="format-help">MP4, MOV & more · Under 100 MB / 3 min each</p>
+            <input id="file-input" class="visually-hidden" type="file" multiple accept="video/*,.mp4,.mov,.mkv,.webm,.avi,.m4v" aria-label="Choose videos to convert" />
+          </div>
+          <p class="privacy-note">
+            <svg width="14" height="16" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="1.5" y="6.5" width="11" height="8" rx="2" stroke="currentColor" /><path d="M4 6V4a3 3 0 0 1 6 0v2" stroke="currentColor" /><path d="M7 10v2" stroke="currentColor" stroke-linecap="round" /></svg>
+            Videos stay on your device.
+          </p>
+        </section>
+
+        <section id="queue-panel" class="queue-panel" aria-labelledby="queue-heading" hidden>
+          <div class="section-heading queue-heading">
+            <div class="queue-title"><h2 id="queue-heading">Your clips</h2><span id="queue-summary" class="section-aside">No videos selected</span></div>
+            <button id="clear-files" class="text-button" type="button">Clear all</button>
+          </div>
+          <ul id="file-list" class="file-list" aria-label="Video conversion queue"></ul>
+        </section>
+
+        <section class="output-section" aria-labelledby="output-heading">
+          <div class="section-heading">
+            <h2 id="output-heading"><span class="step-number" aria-hidden="true">02</span>Choose output</h2>
+            <span class="section-aside">MP4 video</span>
+          </div>
+          <fieldset id="quality-controls" class="quality-controls">
+            <legend class="visually-hidden">Video output quality</legend>
+            <label class="quality-choice">
+              <input type="radio" name="quality" value="original" checked />
+              <span class="radio-indicator" aria-hidden="true"></span>
+              <span class="quality-copy"><strong>Keep quality</strong><span>Up to 1080p / 60 fps</span></span>
+            </label>
+            <label class="quality-choice">
+              <input type="radio" name="quality" value="smaller" />
+              <span class="radio-indicator" aria-hidden="true"></span>
+              <span class="quality-copy"><strong>Smaller &amp; faster</strong><span>720p / 30 fps</span></span>
+            </label>
+          </fieldset>
+        </section>
+
+        <div class="conversion-controls">
+          <button id="convert-button" class="convert-button" type="button" disabled><span>Convert videos</span><svg width="19" height="19" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M3 9.5h12m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+          <button id="cancel-button" class="cancel-button" type="button" hidden>Cancel conversion</button>
+          <p id="global-status" class="global-status" role="status" aria-live="polite">Select a video to get started.</p>
+          <progress id="engine-progress" class="engine-progress" max="100" aria-label="Loading conversion tools" hidden></progress>
+          <p id="error-banner" class="error-banner" role="alert" hidden></p>
+          <p id="keep-open" class="keep-open">Keep this tab open while converting.</p>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>Your originals stay unchanged.</span>
+        <a href="/credits.html">Open-source tools</a>
+      </footer>
+    </div>
+  </body>
+</html>

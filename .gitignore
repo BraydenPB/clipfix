@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env*
+output/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.m4v
+*.log
+.playwright-cli/
