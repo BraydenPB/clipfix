@@ -9,7 +9,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name=clipfix-by-brayden --branch=main"
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=clipfix-by-brayden --branch=main --force"
   },
   "dependencies": {
     "@ffmpeg/core": "0.12.10",

@@ -35,11 +35,11 @@ The build copies the ffmpeg.wasm ESM wrapper and core JavaScript from pinned npm
 ```sh
 npx wrangler login
 npx wrangler whoami
-npx wrangler pages project create clipfix-by-brayden --production-branch=main
+npx wrangler pages project create clipfix-by-brayden --production-branch=main --force
 npm run deploy
 ```
 
-Change the project name in `package.json` and `wrangler.jsonc` for your own deployment. For Cloudflare Git builds, use build command `npm run build` and output directory `dist`. The repository deliberately excludes clips, rendered outputs, node_modules, and generated engine assets.
+Change the project name in `package.json` and `wrangler.jsonc` for your own deployment. The `--force` flag selects classic Cloudflare Pages instead of the CLI's automatic Workers delegation. For Cloudflare Git builds, use build command `npm run build` and output directory `dist`. The repository deliberately excludes clips, rendered outputs, node_modules, and generated engine assets.
 
 ## Source and licenses
 
