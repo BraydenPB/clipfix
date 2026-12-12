@@ -61,6 +61,7 @@ function clearOutput(clip) {
   clip.preview.removeAttribute('src');
   clip.preview.load();
   clip.preview.hidden = true;
+  clip.previewNote.hidden = true;
   clip.disclosure.hidden = true;
   clip.disclosure.open = false;
   clip.save.hidden = true;
@@ -137,8 +138,14 @@ function addFiles(files) {
     clip.preview.playsInline = true;
     clip.preview.preload = 'metadata';
     clip.preview.setAttribute('aria-label', `Converted ${file.name}`);
+    clip.previewNote = element('p', 'clip-meta', 'This browser could not play the preview. Use Save MP4 to open the video on your device.');
+    clip.preview.addEventListener('error', () => {
+      if (!clip.outputURL || !clip.preview.error) return;
+      clip.preview.hidden = true;
+      clip.previewNote.hidden = false;
+    });
     clip.disclosure = element('details', 'preview-disclosure');
-    clip.disclosure.append(element('summary', '', 'Preview video'), clip.preview);
+    clip.disclosure.append(element('summary', '', 'Preview video'), clip.preview, clip.previewNote);
     actions.append(clip.save, clip.share, clip.retry);
     clip.row.append(main, clip.remove, clip.progress, actions, clip.disclosure);
     clearOutput(clip);
