@@ -7,6 +7,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = path.join(root, 'dist');
 await mkdir(dist, { recursive: true });
 await cp(path.join(root, 'public'), dist, { recursive: true });
+// Keep previously shared Twitch URLs working from the same page source.
+await mkdir(path.join(dist, 'twitch'), { recursive: true });
+await cp(path.join(dist, 'index.html'), path.join(dist, 'twitch/index.html'));
 await mkdir(path.join(dist, 'vendor/core'), { recursive: true });
 await cp(path.join(root, 'node_modules/@ffmpeg/ffmpeg/dist/esm'), path.join(dist, 'vendor/ffmpeg'), { recursive: true });
 await cp(path.join(root, 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js'), path.join(dist, 'vendor/core/ffmpeg-core.js'));

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="Turn your clips into MP4s for Discord. Choose videos, convert on your device, then save or share.">
+  <title>Clip converter · Clipfix</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" as="font" href="/fonts/geist-latin.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body class="converter-page">
+  <a class="skip-link" href="#main">Skip to converter</a>
+  <header class="site-header"><div class="shell masthead">
+    <a class="brand" href="/" aria-label="Clipfix home"><img src="/icon.svg" width="36" height="36" alt=""><strong>Clipfix</strong></a>
+    <nav class="mode-nav" aria-label="Tools"><a href="/">Twitch clips</a><a aria-current="page" href="/convert/">Video files</a></nav>
+    <a class="source-link" href="https://github.com/BraydenPB/clipfix">GitHub <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main class="shell studio" id="main">
+    <div class="title-block"><h1>Clip converter<span aria-hidden="true">.</span></h1>
+      <p>Turn your videos into MP4s for Discord, right on your device.</p>
+    </div>
+    <div class="workspace-grid">
+      <section class="source-section" aria-labelledby="source-title">
+        <div class="section-bar"><h2 id="source-title">Source clips</h2><span id="source-count">Up to 8 clips</span></div>
+        <div class="drop-zone" id="drop-zone">
+          <div class="art-stage" aria-hidden="true"></div>
+          <div class="drop-content"><h3 class="empty-title"><span class="pointer-title">Drop your clips here</span><span class="touch-title">Choose your clips</span></h3>
+            <h3 id="selection-title"></h3>
+            <p>MP4, MOV, WebM and more</p>
+            <button id="choose-files" type="button" class="choose-button"><span class="add-sign" aria-hidden="true">+</span><span id="choose-label">Choose videos</span></button>
+          </div>
+          <input type="file" id="file-input" multiple hidden accept="video/*,.mp4,.mov,.mkv,.webm,.avi,.m4v" aria-label="Choose videos to convert">
+        </div>
+        <p class="source-limits">Up to 100 MB and 3 minutes per clip.</p>
+        <p id="error-banner" class="error-banner" role="alert" hidden></p>
+      </section>
+      <section class="settings-section" aria-labelledby="settings-title">
+        <div class="section-bar"><h2 id="settings-title">Export settings</h2></div>
+        <div class="settings-sheet">
+          <fieldset id="quality-controls"><legend>Quality</legend>
+            <label class="preset"><input type="radio" name="quality" value="original" checked><span><strong>Keep quality</strong><small>Up to 1080p · 60 fps</small></span></label>
+            <label class="preset"><input type="radio" name="quality" value="smaller"><span><strong>Smaller &amp; faster</strong><small>Up to 720p · 30 fps</small></span></label>
+          </fieldset>
+          <dl class="export-spec"><dt>Output format</dt><dd>MP4 <span>/</span> H.264</dd></dl>
+          <button id="convert-button" class="convert-button" type="button" disabled><span id="convert-label">Convert to MP4</span><span class="button-arrow" aria-hidden="true">→</span></button>
+          <button id="cancel-button" type="button" class="cancel-button" hidden>Cancel conversion</button>
+          <p id="global-status" class="global-status" role="status">Choose a video to start.</p>
+          <progress id="engine-progress" max="100" aria-label="Loading converter" hidden></progress>
+          <a id="results-link" href="#queue-heading" hidden>View results <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+    </div>
+    <section class="queue-panel" id="queue-panel" aria-labelledby="queue-heading" hidden>
+      <div class="section-bar"><div class="queue-title"><h2 id="queue-heading" tabindex="-1">Your clips</h2><span id="queue-summary"></span></div><button type="button" class="text-button" id="clear-files">Clear all</button></div>
+      <ul id="file-list" aria-label="Clip queue"></ul>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><span class="privacy"><span class="local-dot" aria-hidden="true"></span>Files stay on your device</span><a href="/credits.html">Source &amp; credits <span aria-hidden="true">↗</span></a></div></footer>
+</body>
+</html>

@@ -1,20 +1,20 @@
 # Clipfix
 
-A phone-friendly video converter for clips that Discord shows as download attachments. Choose a video, convert it to a conventional H.264/AAC MP4, then save it or use the phone share sheet. Conversion happens on the device; videos are never uploaded to Cloudflare or another conversion service.
+Paste a Twitch clip link to save an MP4 for Discord. If your video is already on your phone, the file converter can prepare it for sharing on the device.
 
 **Live app:** https://clipfix.pages.dev
 
 ## From a Twitch clip link
 
-Publish the clip on Twitch, copy its share link and open [Save a Twitch clip](https://clipfix.pages.dev/twitch/). Paste the link, tap **Get MP4**, then **Save MP4** or **Share**. You can do this after a stream while its public past broadcast is available.
+Open [Clipfix](https://clipfix.pages.dev/), paste a Twitch clip share link, then tap **Get MP4**. When the clip is ready, tap **Save MP4** or **Share**. Existing bookmarks to `/twitch/` also open this tool.
 
 Clipfix downloads a short section of the public broadcast, matches the clip against its frames on your device and cuts an MP4. Compatible H.264 video and AAC audio are copied without re-encoding. The result identifies whether it came from the broadcast or from the published Twitch clip. Use the original Twitch file link if you prefer the published clip in its native format.
 
-The Pages Function resolves public playback information and relays the requested media from Twitch. File conversions on the home page stay on-device. To test the Twitch importer locally, run `npm run build` followed by `npx wrangler pages dev dist`.
+The Pages Function resolves public playback information and relays the requested media from Twitch. Video processing happens on your device.
 
-## Use
+## From a video file
 
-1. Open the site in an updated Safari or Chrome.
+1. Open the [file converter](https://clipfix.pages.dev/convert/) in an updated Safari or Chrome.
 2. Choose one or more clips (up to eight, each under 100 MB and three minutes).
 3. Choose **Keep quality** for original dimensions up to 1080p/60 fps, or **Smaller & faster** for up to 720p/30 fps. Neither setting upscales.
 4. Convert, keep the tab open, then save or share the resulting MP4s.
@@ -34,7 +34,7 @@ npm run build
 npm run dev
 ```
 
-Open `http://127.0.0.1:4173` for the local file converter. The Twitch importer uses a Pages Function for anonymous public playback.
+Open `http://127.0.0.1:4173/convert/` to test local file conversion. To test the Twitch link flow, run `npx wrangler pages dev dist` after building and open the root URL Wrangler prints. This serves both the homepage and its playback API.
 
 The build copies the ffmpeg.wasm ESM wrapper and core JavaScript from pinned npm packages, then gzips the WASM as a raw `.gz` asset. The browser decompresses it with `DecompressionStream`. This keeps every deployed asset below Cloudflare Pages' 25 MiB limit without a third-party CDN. The `.gz` must be served without a `Content-Encoding: gzip` header because the application performs decompression itself. Single-thread operation needs no cross-origin isolation headers.
 
