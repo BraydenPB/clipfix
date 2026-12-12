@@ -3,7 +3,10 @@
   "short_name": "Clipfix",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101211",
-  "theme_color": "#101211",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "icons": [
+    { "src": "/brand/app-icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
 }

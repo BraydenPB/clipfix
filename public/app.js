@@ -31,13 +31,20 @@ function showError(message = '') {
 
 function updateControls() {
   const pending = clips.filter((clip) => clip.state === 'queued').length;
+  const finished = clips.filter((clip) => clip.state === 'done').length;
+  ui.drop.classList.toggle('has-clips', clips.length > 0);
+  $('choose-label').textContent = clips.length ? 'Add videos' : 'Choose videos';
+  $('source-count').textContent = clips.length ? `${clips.length} of ${MAX_FILES} clips` : `Up to ${MAX_FILES} clips`;
+  $('selection-title').textContent = clips.length === 1 ? clips[0].file.name : `${clips.length} clips selected`;
+  $('results-link').hidden = running || clips.length === 0;
+  $('results-link').firstChild.textContent = finished ? 'View results ' : 'View clip queue ';
   ui.panel.hidden = clips.length === 0;
   ui.summary.textContent = `${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} · ${formatSize(clips.reduce((sum, clip) => sum + clip.file.size, 0))}`;
-  ui.choose.disabled = running;
+  ui.choose.disabled = running || clips.length >= MAX_FILES;
   ui.input.disabled = running;
   ui.clear.disabled = running || clips.length === 0;
   ui.convert.disabled = running || pending === 0;
-  ui.convert.textContent = running ? 'Converting…' : pending > 1 ? `Convert ${pending} clips` : 'Convert clip';
+  $('convert-label').textContent = running ? 'Converting…' : pending > 1 ? `Convert ${pending} clips` : 'Convert to MP4';
   ui.cancel.hidden = !running;
   ui.drop.setAttribute('aria-disabled', String(running));
   for (const input of document.querySelectorAll('input[name="quality"]')) input.disabled = running;
@@ -54,6 +61,8 @@ function clearOutput(clip) {
   clip.preview.removeAttribute('src');
   clip.preview.load();
   clip.preview.hidden = true;
+  clip.disclosure.hidden = true;
+  clip.disclosure.open = false;
   clip.save.hidden = true;
   clip.share.hidden = true;
 }
@@ -84,7 +93,6 @@ function addFiles(files) {
     const name = element('h3', 'clip-name', file.name);
     clip.meta = element('p', 'clip-meta', formatSize(file.size));
     clip.status = element('p', 'clip-status', 'Ready to convert');
-    clip.status.setAttribute('role', 'status');
     main.append(name, clip.meta, clip.status);
     clip.remove = element('button', 'remove-button', 'Remove');
     clip.remove.type = 'button';
@@ -94,7 +102,9 @@ function addFiles(files) {
       clearOutput(clip);
       clips.splice(clips.indexOf(clip), 1);
       clip.row.remove();
+      if (!clips.length) ui.status.textContent = 'Choose a video to start.';
       updateControls();
+      (clips[0]?.remove ?? ui.choose).focus();
     });
     clip.progress = element('progress', 'clip-progress');
     clip.progress.max = 100;
@@ -120,22 +130,24 @@ function addFiles(files) {
     clip.retry.addEventListener('click', () => {
       if (running) return;
       setState(clip, 'queued', 'Ready to try again');
-      updateControls();
+      convertBatch([clip]);
     });
     clip.preview = element('video', 'clip-preview');
     clip.preview.controls = true;
     clip.preview.playsInline = true;
     clip.preview.preload = 'metadata';
     clip.preview.setAttribute('aria-label', `Converted ${file.name}`);
+    clip.disclosure = element('details', 'preview-disclosure');
+    clip.disclosure.append(element('summary', '', 'Preview video'), clip.preview);
     actions.append(clip.save, clip.share, clip.retry);
-    clip.row.append(main, clip.remove, clip.progress, clip.preview, actions);
+    clip.row.append(main, clip.remove, clip.progress, actions, clip.disclosure);
     clearOutput(clip);
     setState(clip, 'queued', 'Ready to convert');
     clips.push(clip);
     ui.list.append(clip.row);
   }
   if (rejected.length) showError([...new Set(rejected)].join(' '));
-  if (clips.length) ui.status.textContent = 'Ready when you are.';
+  if (clips.some((clip) => clip.state === 'queued')) ui.status.textContent = 'Ready to convert.';
   updateControls();
 }
 
@@ -145,7 +157,6 @@ async function loadAssets() {
     downloadAbort = new AbortController();
     return loadEngineAssets(downloadAbort.signal, (progress) => {
       ui.engineProgress.value = progress;
-      ui.status.textContent = `Loading converter · ${progress}%`;
     });
   })().catch((error) => { assetPromise = null; throw error; }).finally(() => { downloadAbort = null; });
   return assetPromise;
@@ -174,6 +185,8 @@ async function convertClip(clip, quality, assets, position, total) {
     progress = Math.max(progress, Math.min(98, Math.max(0, Math.round(ratio * 100))));
     clip.progress.value = progress;
     clip.status.textContent = `Converting · ${progress}%`;
+    ui.engineProgress.value = ((position - 1) + progress / 100) / total * 100;
+    $('convert-label').textContent = `Converting · ${Math.floor(ui.engineProgress.value)}%`;
   };
   engine.on('log', onLog);
   engine.on('progress', onProgress);
@@ -223,6 +236,7 @@ async function convertClip(clip, quality, assets, position, total) {
     clip.save.hidden = false;
     clip.preview.src = clip.outputURL;
     clip.preview.hidden = false;
+    clip.disclosure.hidden = false;
     try { clip.share.hidden = !navigator.canShare?.({ files: [output] }); }
     catch { clip.share.hidden = true; }
     clip.meta.textContent = `${formatSize(clip.file.size)} → ${formatSize(output.size)} · ${plan.width}×${plan.height} · ${Number(plan.rate.toFixed(2))} fps`;
@@ -244,9 +258,8 @@ async function convertClip(clip, quality, assets, position, total) {
   }
 }
 
-async function convertBatch() {
+async function convertBatch(pending = clips.filter((clip) => clip.state === 'queued')) {
   if (running) return;
-  const pending = clips.filter((clip) => clip.state === 'queued');
   if (!pending.length) return;
   if (!('WebAssembly' in window) || !('DecompressionStream' in window) || !('Worker' in window)) {
     showError('This browser is too old for the converter. Open this page in an updated Safari or Chrome.');
@@ -264,7 +277,8 @@ async function convertBatch() {
     ui.engineProgress.hidden = false;
     ui.engineProgress.removeAttribute('value');
     const assets = await loadAssets();
-    ui.engineProgress.hidden = true;
+    ui.engineProgress.value = 0;
+    ui.engineProgress.setAttribute('aria-label', 'Overall conversion progress');
     for (let index = 0; index < pending.length; index++) {
       if (cancelled) break;
       await convertClip(pending[index], quality, assets, index + 1, pending.length);
@@ -272,7 +286,7 @@ async function convertBatch() {
     if (cancelled) ui.status.textContent = 'Stopped. Your finished clips are still available below.';
     else {
       const done = pending.filter((clip) => clip.state === 'done').length;
-      ui.status.textContent = done === pending.length ? 'All done. Save or share your MP4s below.' : `${done} of ${pending.length} clips converted. Check the messages below.`;
+      ui.status.textContent = done === pending.length ? `${done === 1 ? 'Your MP4 is' : `Your ${done} MP4s are`} ready to save.` : `${done} of ${pending.length} converted. See the clip queue for details.`;
     }
   } catch (error) {
     if (cancelled || error.name === 'AbortError') ui.status.textContent = 'Stopped. Ready when you are.';
@@ -280,6 +294,7 @@ async function convertBatch() {
   } finally {
     running = false;
     ui.engineProgress.hidden = true;
+    ui.engineProgress.setAttribute('aria-label', 'Loading converter');
     if (wakeLock) { await wakeLock.release().catch(() => {}); wakeLock = null; }
     updateControls();
   }
@@ -287,7 +302,7 @@ async function convertBatch() {
 
 ui.choose.addEventListener('click', () => ui.input.click());
 ui.input.addEventListener('change', () => { addFiles(ui.input.files); ui.input.value = ''; });
-ui.convert.addEventListener('click', convertBatch);
+ui.convert.addEventListener('click', () => convertBatch());
 ui.cancel.addEventListener('click', () => {
   if (!running) return;
   cancelled = true;
@@ -303,6 +318,7 @@ ui.clear.addEventListener('click', () => {
   showError();
   ui.status.textContent = 'Choose a clip to get started.';
   updateControls();
+  ui.choose.focus();
 });
 for (const event of ['dragenter', 'dragover']) ui.drop.addEventListener(event, (e) => {
   e.preventDefault();

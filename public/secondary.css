@@ -1,0 +1,51 @@
+﻿.companion { min-height: 100svh; background: #f7f6f2; color: #191a1b; }
+.companion [hidden] { display: none !important; }
+.companion-main, .companion-footer {
+  width: min(100% - 36px, 750px);
+  margin-inline: auto;
+}
+.companion-main { padding-block: clamp(38px, 8vw, 90px) 28px; }
+.companion-heading { margin-bottom: clamp(20px, 3vw, 32px); }
+.companion-heading h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.6rem); letter-spacing: -.06em; line-height: 1.04; }
+.companion-heading p, .credits-main p { color: #51514d; line-height: 1.65; font-size: 1rem; max-width: 60ch; }
+.companion-heading p { margin: 16px 0 0; }
+.companion-sheet, .engine-info {
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid #d6d4cd;
+  border-radius: 18px;
+  background: #fff;
+}
+.companion-sheet #twitch-form { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.companion .url-label { flex: 1 1 100%; font-weight: 650; font-size: 1rem; }
+.companion .url-input {
+  flex: 1 1 200px; min-width: 0; min-height: 52px; padding: .75rem 1rem;
+  background: #f7f6f2; color: #191a1b; border: 1px solid #918f87; border-radius: 8px;
+  font: inherit; font-size: 1rem;
+}
+.companion .url-input::placeholder { color: #67665f; }
+.companion :is(.companion-primary,.companion-secondary,.save-button,.share-button) {
+  min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  padding: .75rem 1.3rem; background: #ff652b; color: #191a1b; border: 0;
+  border-radius: 8px; font: inherit; font-weight: 680; text-decoration: none; cursor: pointer;
+}
+.companion :is(.companion-secondary,.share-button) { background: #efeee8; }
+.companion button:disabled { opacity: .55; cursor: default; }
+.companion .global-status { margin: 16px 0 0; font-size: .95rem; line-height: 1.5; color: #55554e; }
+.companion .global-status:empty { display: none; }
+.companion .error-banner { border-left: 3px solid #a43718; color: #832509; background: #fff1ea; padding: 12px 16px; line-height: 1.55; }
+.companion .twitch-result { margin-top: 24px; border-top: 1px solid #d6d4cd; padding-top: 22px; }
+.companion .twitch-result h2 { overflow-wrap: anywhere; font-size: 1.5rem; margin: 0; letter-spacing: -.035em; }
+.companion .clip-meta { color: #55554e; font-size: .875rem; }
+.companion .clip-preview { display: block; width: 100%; max-height: 55svh; background: #191a1b; border-radius: 8px; }
+.companion .clip-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.companion-direct, .companion-footer a, .credits-main a { color: #84330d; text-decoration: underline; text-underline-offset: .18em; }
+.companion-direct, .companion-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.companion-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; border-top: 1px solid #d6d4cd; padding-block: 16px 36px; font-size: .875rem; color: #55554e; }
+.engine-info h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.035em; }
+.engine-info p:last-child { margin-bottom: 0; }
+.credits-main a { overflow-wrap: anywhere; }
+.credits-main .affiliation { font-size: .875rem; }
+@media (max-width: 480px) {
+  .companion .url-input { flex-basis: 100%; width: 100%; }
+  .companion :is(.companion-primary,.companion-secondary) { flex-grow: 1; }
+}
