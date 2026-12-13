@@ -12,6 +12,10 @@ Clipfix downloads a short section of the public broadcast, matches the clip agai
 
 The Pages Function resolves public playback information and relays the requested media from Twitch. Video processing happens on your device.
 
+## Screenshot a Twitch broadcast
+
+Open [Screenshots](https://clipfix.pages.dev/screenshot/), paste the public Twitch broadcast link, and enter the timestamp (for example, `0:38:46`). Tap **Capture screenshot**, then **Save PNG** or **Share**. Clipfix fetches the segment containing your timestamp and extracts a PNG at the broadcast's available resolution on your device.
+
 ## From a video file
 
 1. Open the [file converter](https://clipfix.pages.dev/convert/) in an updated Safari or Chrome.

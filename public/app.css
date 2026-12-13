@@ -175,6 +175,10 @@ progress::-moz-progress-bar { background: #d45c23; }
   .clip-row { padding: 14px; gap: 6px; }
   .site-footer > div { font-size: 12px; }
 }
+@media (max-width: 420px) {
+  .masthead { flex-wrap: wrap; gap: 0; padding-top: 10px; }
+  .masthead .mode-nav { flex-basis: 100%; justify-content: space-between; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
