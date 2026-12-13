@@ -29,6 +29,9 @@ async function gql(query, variables, signal) {
 
 async function playlist(url, signal) {
   const result = await fetch(url, { signal, redirect: 'manual' });
+  if ([401, 403, 404, 410].includes(result.status)) {
+    throw Object.assign(new Error('Twitch could not provide this broadcast for public playback.'), { status: result.status });
+  }
   if (!result.ok) throw new Error('Broadcast playlist unavailable.');
   const text = await new Response(limitBytes(result.body, 4_000_000)).text();
   if (!text.startsWith('#EXTM3U')) throw new Error('Unsupported broadcast playlist.');
@@ -99,17 +102,39 @@ export function segmentWindow(text, base, offset, duration, bandwidth) {
   return { offset: offset - firstStart, segments };
 }
 
-async function getArchive(clip, signal) {
-  if (!clip.video || !/^\d+$/.test(clip.video.id) || !Number.isFinite(clip.videoOffsetSeconds)) return null;
-  const { videoPlaybackAccessToken: access } = await gql(vodQuery, { id: clip.video.id }, signal);
-  const master = new URL('https://usher.ttvnw.net/vod/' + clip.video.id + '.m3u8');
+export async function broadcastPlaylist(id, signal) {
+  const { videoPlaybackAccessToken: access } = await gql(vodQuery, { id }, signal);
+  if (!access?.value || !access.signature) {
+    throw Object.assign(new Error('Twitch could not find a public broadcast at this link.'), { status: 404 });
+  }
+  const master = new URL('https://usher.ttvnw.net/vod/' + id + '.m3u8');
   master.search = new URLSearchParams({
     nauth: access.value, nauthsig: access.signature, allow_source: 'true', player: 'twitchweb',
     playlist_include_framerate: 'true',
   });
   const variant = sourcePlaylist(await playlist(master, signal), master);
   if (!variant) return null;
-  return segmentWindow(await playlist(variant.url, signal), variant.url, clip.videoOffsetSeconds, clip.durationSeconds, variant.bandwidth);
+  return { ...variant, text: await playlist(variant.url, signal) };
+}
+
+async function getArchive(clip, signal) {
+  if (!clip.video || !/^\d+$/.test(clip.video.id) || !Number.isFinite(clip.videoOffsetSeconds)) return null;
+  const variant = await broadcastPlaylist(clip.video.id, signal);
+  return variant && segmentWindow(variant.text, variant.url, clip.videoOffsetSeconds, clip.durationSeconds, variant.bandwidth);
+}
+
+export async function relayMedia(url, request, isClip, extraHeaders = {}) {
+  const media = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(75_000)]), redirect: 'manual' });
+  if (!media.ok || !media.body) throw Object.assign(new Error('Twitch could not serve this video. Try again shortly.'), { status: 502 });
+  const max = isClip ? maxClipBytes : maxSegmentBytes;
+  const headers = { 'Content-Type': isClip ? 'video/mp4' : 'video/mp2t', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extraHeaders };
+  const size = Number(media.headers.get('content-length'));
+  if (size > max) {
+    await media.body.cancel();
+    throw Object.assign(new Error('This video is too large to import on a phone.'), { status: 413 });
+  }
+  if (size > 0) headers['Content-Length'] = String(size);
+  return new Response(limitBytes(media.body, max), { headers });
 }
 
 async function lookup(slug, signal) {
@@ -157,17 +182,7 @@ export async function onRequestGet({ request }) {
     const url = part === 'clip' ? info.clipURL : info.archive?.segments[Number(part)];
     if (!url) return json({ error: 'This broadcast segment is unavailable.' }, 404);
     // The caller supplies only an ordinal for URLs selected from Twitch's own playlist.
-    const media = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(75_000)]), redirect: 'manual' });
-    if (!media.ok || !media.body) return json({ error: 'Twitch could not serve this video. Try again shortly.' }, 502);
-    const max = part === 'clip' ? maxClipBytes : maxSegmentBytes;
-    const headers = { 'Content-Type': part === 'clip' ? 'video/mp4' : 'video/mp2t', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
-    const size = Number(media.headers.get('content-length'));
-    if (size > max) {
-      await media.body.cancel();
-      return json({ error: 'This video is too large to import on a phone.' }, 413);
-    }
-    if (size > 0) headers['Content-Length'] = String(size);
-    return new Response(limitBytes(media.body, max), { headers });
+    return await relayMedia(url, request, part === 'clip');
   } catch (error) {
     return json({ error: error.status ? error.message : 'Could not reach Twitch playback. Try again shortly.' }, error.status || 502);
   }
