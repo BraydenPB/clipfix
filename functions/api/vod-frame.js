@@ -39,7 +39,7 @@ export async function onRequestGet({ request }) {
     }
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
     const variant = await broadcastPlaylist(id, signal);
-    if (!variant?.source) throw unsupported();
+    if (!variant) throw unsupported();
     const segment = frameSegment(variant.text, variant.url, Number(ms));
     return await relayMedia(segment.url, request, false, { 'X-Frame-Offset-Ms': String(segment.offsetMs) });
   } catch (error) {
